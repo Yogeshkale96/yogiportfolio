@@ -58,6 +58,7 @@ The contact form supports 4 inquiry types, each stored in the same `inquiries` t
 - **Database:** `portfolio_inquiries`
 - **Tables:** `inquiries`, `admins`
 - **Engine:** MySQL 8.0
+- **ORM:** Sequelize — models in `models/` (`Inquiry.js`, `Admin.js`) auto-create tables via `sequelize.sync()` on startup
 - **Credentials:** configured in `.env` file
 
 ## If Port 5000 is Already in Use

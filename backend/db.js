@@ -1,9 +1,8 @@
 import mysql from "mysql2/promise";
+import { Sequelize } from "sequelize";
 import dotenv from "dotenv";
 
 dotenv.config();
-
-let pool = null;
 
 function getBaseConfig() {
   const ssl =
@@ -35,19 +34,32 @@ function getBaseConfig() {
   };
 }
 
-export function getPool() {
-  if (pool) return pool;
+const config = getBaseConfig();
 
-  pool = mysql.createPool({
-    ...getBaseConfig(),
-    waitForConnections: true,
-    connectionLimit: 10,
-    queueLimit: 0,
-    charset: "utf8mb4",
-  });
-
-  return pool;
-}
+/* =====================================================
+   Sequelize instance - uses the same env config the
+   raw mysql2 pool used (DATABASE_URL or DB_* vars).
+===================================================== */
+export const sequelize = new Sequelize(
+  config.database,
+  config.user,
+  config.password,
+  {
+    host: config.host,
+    port: config.port,
+    dialect: "mysql",
+    dialectOptions: {
+      ...(config.ssl ? { ssl: config.ssl } : {}),
+      connectTimeout: config.connectTimeout,
+    },
+    pool: { max: 10, min: 0, acquire: 30000, idle: 10000 },
+    logging: false,
+    define: {
+      charset: "utf8mb4",
+      collate: "utf8mb4_unicode_ci",
+    },
+  }
+);
 
 export async function initDatabase() {
   // First connect without database to create it if it doesn't exist
@@ -65,44 +77,14 @@ export async function initDatabase() {
     await conn.end();
   }
 
-  const p = getPool();
-
-  // Inquiries table - stores all inquiry types
-  await p.query(`
-    CREATE TABLE IF NOT EXISTS inquiries (
-      id INT AUTO_INCREMENT PRIMARY KEY,
-      inquiry_type ENUM('project','freelance','consultation','other','whatsapp','email','phone') NOT NULL,
-      name VARCHAR(150) NOT NULL,
-      email VARCHAR(150) NOT NULL,
-      phone VARCHAR(30) DEFAULT NULL,
-      company VARCHAR(150) DEFAULT NULL,
-
-      project_type VARCHAR(100) DEFAULT NULL,
-      technology VARCHAR(100) DEFAULT NULL,
-      budget VARCHAR(100) DEFAULT NULL,
-      timeline VARCHAR(100) DEFAULT NULL,
-
-      work_type VARCHAR(100) DEFAULT NULL,
-      duration VARCHAR(100) DEFAULT NULL,
-
-      consultation_area VARCHAR(100) DEFAULT NULL,
-      problem TEXT DEFAULT NULL,
-
-      subject VARCHAR(255) DEFAULT NULL,
-      message TEXT NOT NULL,
-
-      status ENUM('new','read','replied','archived') DEFAULT 'new',
-      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-      INDEX idx_inquiry_type (inquiry_type),
-      INDEX idx_status (status),
-      INDEX idx_created_at (created_at)
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-  `);
+  // Register models then auto-create all missing tables
+  await import("./models/index.js");
+  await sequelize.sync();
 
   // Ensure existing tables also know about the new floating-contact types
   // (whatsapp / email / phone). Safe to run repeatedly.
   try {
-    await p.query(`
+    await sequelize.query(`
       ALTER TABLE inquiries
       MODIFY COLUMN inquiry_type
       ENUM('project','freelance','consultation','other','whatsapp','email','phone') NOT NULL
@@ -111,16 +93,6 @@ export async function initDatabase() {
     // Non-fatal: table may already have the correct definition
     console.log("  (inquiry_type ENUM already up to date)");
   }
-
-  // Admin users table
-  await p.query(`
-    CREATE TABLE IF NOT EXISTS admins (
-      id INT AUTO_INCREMENT PRIMARY KEY,
-      username VARCHAR(50) NOT NULL UNIQUE,
-      password_hash VARCHAR(255) NOT NULL,
-      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-  `);
 
   console.log("Database initialized: tables ready");
 }

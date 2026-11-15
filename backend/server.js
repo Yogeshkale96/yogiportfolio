@@ -4,7 +4,8 @@ import dotenv from "dotenv";
 import morgan from "morgan";
 import path from "path";
 import { fileURLToPath } from "url";
-import { initDatabase, getPool } from "./db.js";
+import { initDatabase } from "./db.js";
+import { Inquiry } from "./models/index.js";
 import authRoutes from "./routes/auth.js";
 import inquiryRoutes from "./routes/inquiries.js";
 
@@ -115,9 +116,7 @@ async function connectDatabase(attempt = 1) {
     console.log(`\n  [2/3] Connecting to MySQL database... (attempt ${attempt})`);
     await initDatabase();
 
-    const pool = getPool();
-    const [rows] = await pool.query("SELECT COUNT(*) as count FROM inquiries");
-    const inquiryCount = rows[0].count;
+    const inquiryCount = await Inquiry.count();
 
     dbState.connected = true;
     dbState.error = null;

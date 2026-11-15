@@ -1,7 +1,7 @@
 import { Router } from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import { getPool } from "../db.js";
+import { Admin } from "../models/index.js";
 
 const router = Router();
 
@@ -16,17 +16,11 @@ router.post("/login", async (req, res) => {
         .json({ error: "Username and password are required" });
     }
 
-    const pool = getPool();
-    const [rows] = await pool.query(
-      "SELECT * FROM admins WHERE username = ? LIMIT 1",
-      [username]
-    );
+    const admin = await Admin.findOne({ where: { username } });
 
-    if (rows.length === 0) {
+    if (!admin) {
       return res.status(401).json({ error: "Invalid credentials" });
     }
-
-    const admin = rows[0];
     const isMatch = await bcrypt.compare(password, admin.password_hash);
 
     if (!isMatch) {

@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs";
 import dotenv from "dotenv";
-import { getPool, initDatabase } from "./db.js";
+import { initDatabase, sequelize } from "./db.js";
+import { Admin } from "./models/index.js";
 
 dotenv.config();
 
@@ -18,8 +19,6 @@ async function seed() {
 
   // 1. Initialize database and tables
   await initDatabase();
-
-  const pool = getPool();
 
   // 2. Get admin credentials
   //    Priority: command line arg > env > default
@@ -41,22 +40,13 @@ async function seed() {
   const passwordHash = await bcrypt.hash(password, salt);
 
   // 4. Upsert admin user
-  const [existing] = await pool.query(
-    "SELECT id FROM admins WHERE username = ?",
-    [username]
-  );
+  const existing = await Admin.findOne({ where: { username } });
 
-  if (existing.length > 0) {
-    await pool.query(
-      "UPDATE admins SET password_hash = ? WHERE username = ?",
-      [passwordHash, username]
-    );
+  if (existing) {
+    await existing.update({ password_hash: passwordHash });
     console.log(`  Admin user "${username}" password updated.`);
   } else {
-    await pool.query(
-      "INSERT INTO admins (username, password_hash) VALUES (?, ?)",
-      [username, passwordHash]
-    );
+    await Admin.create({ username, password_hash: passwordHash });
     console.log(`  Admin user "${username}" created.`);
   }
 
@@ -66,10 +56,9 @@ async function seed() {
   console.log(`  with the credentials above to view inquiries.\n`);
 
   // 5. Show inquiry type summary
-  const [tables] = await pool.query("SHOW TABLES");
+  const tables = await sequelize.getQueryInterface().showAllTables();
   console.log("  Tables created:");
-  for (const row of tables) {
-    const tableName = Object.values(row)[0];
+  for (const tableName of tables) {
     console.log(`    - ${tableName}`);
   }
 

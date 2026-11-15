@@ -1,5 +1,6 @@
 import { Router } from "express";
-import { getPool } from "../db.js";
+import { fn, col, literal } from "sequelize";
+import { Inquiry } from "../models/index.js";
 import { verifyToken } from "../middleware/auth.js";
 
 const router = Router();
@@ -57,38 +58,27 @@ router.post("/inquiry", async (req, res) => {
       return res.status(400).json({ error: "Invalid email format" });
     }
 
-    const pool = getPool();
-
-    const [result] = await pool.query(
-      `INSERT INTO inquiries
-        (inquiry_type, name, email, phone, company,
-         project_type, technology, budget, timeline,
-         work_type, duration,
-         consultation_area, problem,
-         subject, message)
-       VALUES (?,?,?,?,?,  ?,?,?,?,  ?,?,  ?,?,  ?,?)`,
-      [
-        inquiryType,
-        name?.trim(),
-        email?.trim().toLowerCase(),
-        phone?.trim() || null,
-        company?.trim() || null,
-        projectType?.trim() || null,
-        technology?.trim() || null,
-        budget?.trim() || null,
-        timeline?.trim() || null,
-        workType?.trim() || null,
-        duration?.trim() || null,
-        consultationArea?.trim() || null,
-        problem?.trim() || null,
-        subject?.trim() || null,
-        message?.trim(),
-      ]
-    );
+    const created = await Inquiry.create({
+      inquiry_type: inquiryType,
+      name: name.trim(),
+      email: email.trim().toLowerCase(),
+      phone: phone?.trim() || null,
+      company: company?.trim() || null,
+      project_type: projectType?.trim() || null,
+      technology: technology?.trim() || null,
+      budget: budget?.trim() || null,
+      timeline: timeline?.trim() || null,
+      work_type: workType?.trim() || null,
+      duration: duration?.trim() || null,
+      consultation_area: consultationArea?.trim() || null,
+      problem: problem?.trim() || null,
+      subject: subject?.trim() || null,
+      message: message.trim(),
+    });
 
     res.status(201).json({
       message: "Inquiry submitted successfully",
-      id: result.insertId,
+      id: created.id,
     });
   } catch (err) {
     console.error("Inquiry submission error:", err);
@@ -102,24 +92,18 @@ router.post("/inquiry", async (req, res) => {
 // =============================================
 router.get("/", verifyToken, async (req, res) => {
   try {
-    const pool = getPool();
     const { type, status } = req.query;
 
-    let sql = "SELECT * FROM inquiries WHERE 1=1";
-    const params = [];
+    const where = {};
+    if (type && VALID_TYPES.includes(type)) where.inquiry_type = type;
+    if (status) where.status = status;
 
-    if (type && VALID_TYPES.includes(type)) {
-      sql += " AND inquiry_type = ?";
-      params.push(type);
-    }
-    if (status) {
-      sql += " AND status = ?";
-      params.push(status);
-    }
+    const rows = await Inquiry.findAll({
+      where,
+      order: [["created_at", "DESC"]],
+      raw: true,
+    });
 
-    sql += " ORDER BY created_at DESC";
-
-    const [rows] = await pool.query(sql, params);
     res.json({ count: rows.length, inquiries: rows });
   } catch (err) {
     console.error("Fetch inquiries error:", err);
@@ -133,21 +117,20 @@ router.get("/", verifyToken, async (req, res) => {
 // =============================================
 router.get("/stats", verifyToken, async (req, res) => {
   try {
-    const pool = getPool();
+    const byType = await Inquiry.findAll({
+      attributes: ["inquiry_type", [fn("COUNT", col("*")), "count"]],
+      group: ["inquiry_type"],
+      order: [[literal("count"), "DESC"]],
+      raw: true,
+    });
 
-    const [byType] = await pool.query(
-      `SELECT inquiry_type, COUNT(*) as count
-       FROM inquiries GROUP BY inquiry_type ORDER BY count DESC`
-    );
+    const byStatus = await Inquiry.findAll({
+      attributes: ["status", [fn("COUNT", col("*")), "count"]],
+      group: ["status"],
+      raw: true,
+    });
 
-    const [byStatus] = await pool.query(
-      `SELECT status, COUNT(*) as count
-       FROM inquiries GROUP BY status`
-    );
-
-    const [[{ total }]] = await pool.query(
-      "SELECT COUNT(*) as total FROM inquiries"
-    );
+    const total = await Inquiry.count();
 
     res.json({ total, byType, byStatus });
   } catch (err) {
@@ -162,25 +145,18 @@ router.get("/stats", verifyToken, async (req, res) => {
 // =============================================
 router.get("/:id", verifyToken, async (req, res) => {
   try {
-    const pool = getPool();
-    const { id } = req.params;
+    const inquiry = await Inquiry.findByPk(req.params.id);
 
-    const [rows] = await pool.query(
-      "SELECT * FROM inquiries WHERE id = ? LIMIT 1",
-      [id]
-    );
-
-    if (rows.length === 0) {
+    if (!inquiry) {
       return res.status(404).json({ error: "Inquiry not found" });
     }
 
     // Mark as read
-    await pool.query(
-      "UPDATE inquiries SET status = 'read' WHERE id = ? AND status = 'new'",
-      [id]
-    );
+    if (inquiry.status === "new") {
+      await inquiry.update({ status: "read" });
+    }
 
-    res.json({ inquiry: rows[0] });
+    res.json({ inquiry });
   } catch (err) {
     console.error("Fetch inquiry error:", err);
     res.status(500).json({ error: "Failed to fetch inquiry" });
@@ -200,13 +176,12 @@ router.patch("/:id/status", verifyToken, async (req, res) => {
       return res.status(400).json({ error: "Invalid status" });
     }
 
-    const pool = getPool();
-    const [result] = await pool.query(
-      "UPDATE inquiries SET status = ? WHERE id = ?",
-      [status, req.params.id]
+    const [affectedRows] = await Inquiry.update(
+      { status },
+      { where: { id: req.params.id } }
     );
 
-    if (result.affectedRows === 0) {
+    if (affectedRows === 0) {
       return res.status(404).json({ error: "Inquiry not found" });
     }
 
@@ -223,13 +198,11 @@ router.patch("/:id/status", verifyToken, async (req, res) => {
 // =============================================
 router.delete("/:id", verifyToken, async (req, res) => {
   try {
-    const pool = getPool();
-    const [result] = await pool.query(
-      "DELETE FROM inquiries WHERE id = ?",
-      [req.params.id]
-    );
+    const deleted = await Inquiry.destroy({
+      where: { id: req.params.id },
+    });
 
-    if (result.affectedRows === 0) {
+    if (deleted === 0) {
       return res.status(404).json({ error: "Inquiry not found" });
     }
 
