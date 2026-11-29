@@ -36,6 +36,14 @@ function getBaseConfig() {
 
 const config = getBaseConfig();
 
+// Non-secret connection info for logs/diagnostics (no password)
+export const dbTarget = {
+  host: config.host,
+  port: config.port,
+  database: config.database,
+  user: config.user,
+};
+
 /* =====================================================
    Sequelize instance - uses the same env config the
    raw mysql2 pool used (DATABASE_URL or DB_* vars).

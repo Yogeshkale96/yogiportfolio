@@ -4,7 +4,7 @@ import dotenv from "dotenv";
 import morgan from "morgan";
 import path from "path";
 import { fileURLToPath } from "url";
-import { connectDB, syncDB } from "./db.js";
+import { connectDB, syncDB, dbTarget } from "./db.js";
 import authRoutes from "./routes/auth.js";
 import inquiryRoutes from "./routes/inquiries.js";
 
@@ -57,6 +57,7 @@ app.get("/api/health", (req, res) => {
     port: PORT,
     database: dbState.connected ? "connected" : "disconnected",
     databaseError: dbState.error,
+    databaseTarget: `${dbTarget.host}:${dbTarget.port}/${dbTarget.database}`,
   });
 });
 
@@ -112,6 +113,7 @@ async function connectWithRetry() {
 
 const server = app.listen(PORT, "0.0.0.0", () => {
   console.log(`Server running on http://localhost:${PORT}`);
+  console.log(`Database target: ${dbTarget.host}:${dbTarget.port}/${dbTarget.database}`);
   connectWithRetry();
 });
 
