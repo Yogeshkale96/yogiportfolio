@@ -335,10 +335,10 @@ const TermsPage = () => {
             <p className="text-slate-300">
               <span className="text-slate-500">Email:</span>{" "}
               <a
-                href="mailto:yogeshkale15101999@gmail.com"
+                href="mailto:yogesh.kale15.work@gmail.com"
                 className="text-violet-300 hover:text-fuchsia-300 transition-colors"
               >
-                yogeshkale15101999@gmail.com
+                yogesh.kale15.work@gmail.com
               </a>
             </p>
           </div>
@@ -588,7 +588,7 @@ const TermsPage = () => {
               </p>
 
               <a
-                href="mailto:yogeshkale15101999@gmail.com"
+                href="mailto:yogesh.kale15.work@gmail.com"
                 className="inline-flex items-center gap-2 mt-5 px-5 py-2.5 rounded-lg bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-sm font-medium transition-all duration-300 shadow-lg shadow-violet-900/20"
               >
                 <MdEmail className="text-lg" />

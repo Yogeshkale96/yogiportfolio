@@ -10,16 +10,16 @@ export const socialLinks = [
   },
   { name: "Instagram", Icon: FaInstagram, href: "https://instagram.com" },
   {
-    name: "Email", Icon: HiOutlineMail, href: "mailto:yogeshkale15101999@gmail.com",
+    name: "Email", Icon: HiOutlineMail, href: "mailto:yogesh.kale15.work@gmail.com",
   },
 ];
 
-export const email = "yogeshkale15101999@gmail.com";
+export const email = "yogesh.kale15.work@gmail.com";
 export const EmailIcon = HiOutlineMail;
 
 export const contactInfo = {
   location: "Pune, Maharashtra, India",
-  email: "yogeshkale15101999@gmail.com",
+  email: "yogesh.kale15.work@gmail.com",
   phone: "+91 96896 82905",
   availability: "Open to Full-Time & Freelance Opportunities",
   timeZone: "IST (UTC +5:30)",

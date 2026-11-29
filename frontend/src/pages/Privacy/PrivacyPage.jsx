@@ -682,7 +682,7 @@ const PrivacyPage = () => {
               </p>
 
               <a
-                href="mailto:yogeshkale15101999@gmail.com"
+                href="mailto:yogesh.kale15.work@gmail.com"
                 className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-violet-500/15 border border-violet-400/20 text-sm text-violet-200 font-medium hover:bg-violet-500/25 hover:border-violet-400/40 transition-all"
               >
 

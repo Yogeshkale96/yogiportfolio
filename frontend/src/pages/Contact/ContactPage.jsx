@@ -805,7 +805,7 @@ export default function ContactPage() {
                 <div className="mt-6 space-y-4">
 
                   <a
-                    href="mailto:yogeshkale15101999@gmail.com"
+                    href="mailto:yogesh.kale15.work@gmail.com"
                     className="group flex items-center gap-4 text-gray-300 hover:text-white transition-colors"
                   >
                     <div className="w-10 h-10 rounded-xl bg-violet-500/10 flex items-center justify-center group-hover:bg-violet-500/20 transition-colors">
@@ -818,7 +818,7 @@ export default function ContactPage() {
                       </p>
 
                       <p className="text-sm font-medium">
-                        yogeshkale15101999@gmail.com
+                        yogesh.kale15.work@gmail.com
                       </p>
                     </div>
                   </a>
