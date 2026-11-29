@@ -4,8 +4,7 @@ import dotenv from "dotenv";
 import morgan from "morgan";
 import path from "path";
 import { fileURLToPath } from "url";
-import { initDatabase } from "./db.js";
-import { Inquiry } from "./models/index.js";
+import { connectDB, syncDB } from "./db.js";
 import authRoutes from "./routes/auth.js";
 import inquiryRoutes from "./routes/inquiries.js";
 
@@ -86,83 +85,36 @@ app.use((err, req, res, next) => {
 });
 
 /* =====================================================
-   STARTUP - with clear status output and retry logic
+   STARTUP - simple status output
 ===================================================== */
 
-function printBanner(port, dbStatus) {
-  console.log("");
-  console.log("  ╔══════════════════════════════════════════════╗");
-  console.log("  ║   YSK Portfolio Backend                        ║");
-  console.log("  ╠══════════════════════════════════════════════╣");
-  console.log(`  ║   Server:  http://localhost:${port}            ║`);
-  console.log(`  ║   Database: ${dbStatus.padEnd(33)}║`);
-  console.log("  ║   Admin:   http://localhost:" + port + "/admin-panel   ║");
-  console.log("  ║   Health:  http://localhost:" + port + "/api/health  ║");
-  console.log("  ╚══════════════════════════════════════════════╝");
-  console.log("");
-  console.log("  Endpoints:");
-  console.log("    POST /api/contact/inquiry    (public - submit inquiry)");
-  console.log("    POST /api/auth/login          (admin login)");
-  console.log("    GET  /api/inquiries           (admin - list all)");
-  console.log("    GET  /api/inquiries?type=X     (admin - filter by type)");
-  console.log("    GET  /api/inquiries/stats      (admin - counts)");
-  console.log("");
-}
-
-async function connectDatabase(attempt = 1) {
-  const RETRY_MS = Math.min(30000, 2000 * attempt);
+const server = app.listen(PORT, "0.0.0.0", async () => {
+  console.log(`Server running on http://localhost:${PORT}`);
 
   try {
-    console.log(`\n  [2/3] Connecting to MySQL database... (attempt ${attempt})`);
-    await initDatabase();
-
-    const inquiryCount = await Inquiry.count();
-
+    await connectDB();
     dbState.connected = true;
-    dbState.error = null;
-    console.log(`  [3/3] Database connected (${inquiryCount} inquiries)`);
-    printBanner(PORT, `OK (${inquiryCount} rows)`);
+    console.log("Database connected");
   } catch (err) {
     dbState.connected = false;
     dbState.error = err.code || err.message;
-    console.error("  ✗  Database connection failed:", err.code || "", err.message);
-    if (err.code === "ER_ACCESS_DENIED_ERROR") {
-      console.error("     Check DB_USER / DB_PASSWORD environment variables");
-    } else if (err.code === "ECONNREFUSED" || err.code === "ENOTFOUND" || err.code === "ETIMEDOUT") {
-      console.error(
-        `     Cannot reach MySQL at ${process.env.DATABASE_URL ? "DATABASE_URL" : `${process.env.DB_HOST || "localhost"}:${process.env.DB_PORT || 3306}`}.` +
-          " Set DATABASE_URL or DB_HOST/DB_PORT/DB_USER/DB_PASSWORD/DB_NAME to a reachable MySQL server."
-      );
-    }
-    console.error(`     Retrying in ${RETRY_MS / 1000}s...`);
-    setTimeout(() => connectDatabase(attempt + 1), RETRY_MS);
+    console.log(`Database not connected (${dbState.error})`);
+    return;
   }
-}
 
-function startServer() {
-  const server = app.listen(PORT, "0.0.0.0", () => {
-    console.log(`\n  [1/3] Server started on port ${PORT}`);
-    connectDatabase();
-  });
+  try {
+    await syncDB();
+    console.log("Sequelize synchronized");
+  } catch (err) {
+    console.log(`Sequelize not synchronized (${err.message})`);
+  }
+});
 
-  server.on("error", (err) => {
-    if (err.code === "EADDRINUSE") {
-      console.error(`\n  ✗  Port ${PORT} is already in use. Set a different PORT env variable.\n`);
-    } else {
-      console.error("Server error:", err);
-    }
-    process.exit(1);
-  });
-
-  const shutdown = (signal) => {
-    console.log(`\n  ${signal} received. Shutting down gracefully...`);
-    server.close(() => {
-      console.log("  Server closed. Goodbye!\n");
-      process.exit(0);
-    });
-  };
-  process.on("SIGINT", () => shutdown("SIGINT"));
-  process.on("SIGTERM", () => shutdown("SIGTERM"));
-}
-
-startServer();
+server.on("error", (err) => {
+  if (err.code === "EADDRINUSE") {
+    console.error(`Port ${PORT} is already in use. Set a different PORT env variable.`);
+  } else {
+    console.error("Server error:", err);
+  }
+  process.exit(1);
+});

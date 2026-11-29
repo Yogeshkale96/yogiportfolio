@@ -263,8 +263,8 @@ export default function Footer() {
 
             {/* Resume */}
             <a
-              href="/resume/Yogesh-Kale-Resume.pdf"
-              download="Yogesh-Kale-Resume.pdf"
+              href="/resume/Yogesh-Kale-Resume-Final.pdf"
+              download="Yogesh-Kale-Resume-Final.pdf"
               className="mt-3 h-11 px-6 rounded-xl border border-white/[0.1] bg-white/[0.04] flex items-center justify-center gap-2.5 text-[13px] font-grotesk font-semibold text-white/85 hover:text-white hover:border-violet-500/30 hover:bg-white/[0.07] transition-all duration-300"
             >
               <FiDownload size={16} />

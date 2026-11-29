@@ -181,8 +181,8 @@ export default function Hero() {
               </Link>
 
               <a
-                href="/resume/Yogesh-Kale-Resume.pdf"
-                download="Yogesh-Kale-Resume.pdf"
+                href="/resume/Yogesh-Kale-Resume-Final.pdf"
+                download="Yogesh-Kale-Resume-Final.pdf"
                 className="btn-outline group"
               >
                 <FiDownload className="group-hover:translate-y-0.5 transition-transform" />

@@ -61,8 +61,10 @@ export const sequelize = new Sequelize(
   }
 );
 
-export async function initDatabase() {
-  // First connect without database to create it if it doesn't exist
+export async function connectDB() {
+  // First connect without database to create it if it doesn't exist.
+  // Managed MySQL hosts often pre-create the DB and deny CREATE DATABASE,
+  // so a failure here is ignored and authenticate() decides connectivity.
   const { database: dbName, ...serverConfig } = getBaseConfig();
   const conn = await mysql.createConnection(serverConfig);
 
@@ -70,13 +72,16 @@ export async function initDatabase() {
     await conn.query(
       `CREATE DATABASE IF NOT EXISTS \`${dbName}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`
     );
-  } catch (createErr) {
-    // Managed MySQL hosts often pre-create the DB and deny CREATE DATABASE
-    console.log(`  (skipping CREATE DATABASE: ${createErr.code || createErr.message})`);
+  } catch {
+    // pre-created DB or no permission - authenticate() below is the real check
   } finally {
     await conn.end();
   }
 
+  await sequelize.authenticate();
+}
+
+export async function syncDB() {
   // Register models then auto-create all missing tables
   await import("./models/index.js");
   await sequelize.sync();
@@ -89,10 +94,12 @@ export async function initDatabase() {
       MODIFY COLUMN inquiry_type
       ENUM('project','freelance','consultation','other','whatsapp','email','phone') NOT NULL
     `);
-  } catch (alterErr) {
+  } catch {
     // Non-fatal: table may already have the correct definition
-    console.log("  (inquiry_type ENUM already up to date)");
   }
+}
 
-  console.log("Database initialized: tables ready");
+export async function initDatabase() {
+  await connectDB();
+  await syncDB();
 }

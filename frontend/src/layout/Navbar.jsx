@@ -198,8 +198,8 @@ export default function Navbar() {
               {/* Download Resume */}
 
               <a
-                href="/resume/Yogesh-Kale-Resume.pdf"
-                download="Yogesh-Kale-Resume.pdf"
+                href="/resume/Yogesh-Kale-Resume-Final.pdf"
+                download="Yogesh-Kale-Resume-Final.pdf"
                 className="h-12 w-auto px-4 xl:px-5 rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl flex items-center justify-center gap-2 text-[13px] xl:text-[15px] font-grotesk font-semibold text-white whitespace-nowrap transition-all duration-300 hover:border-violet-500 hover:bg-white/10"
               >
                 <FiDownload
@@ -362,8 +362,8 @@ export default function Navbar() {
                 {/* Download Resume */}
 
                 <a
-                  href="/resume/Yogesh-Kale-Resume.pdf"
-                  download="Yogesh-Kale-Resume.pdf"
+                  href="/resume/Yogesh-Kale-Resume-Final.pdf"
+                  download="Yogesh-Kale-Resume-Final.pdf"
                   onClick={closeMobileMenu}
                   className="btn-secondary w-full justify-center"
                 >
