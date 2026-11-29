@@ -15,6 +15,7 @@ import {
   FiPackage,
   FiHome,
   FiDatabase,
+  FiBriefcase,
 } from "react-icons/fi";
 import { FaGithub } from "react-icons/fa";
 import { useState } from "react";
@@ -22,27 +23,27 @@ import { useState } from "react";
 const projects = [
   {
     id: 1,
-    title: "Event Management System",
-    category: "Full Stack",
+    title: "AB Enterprises Private Limited",
+    category: "Business Platform",
     shortDescription:
-      "A complete event management platform designed to manage events, participants, registrations and event-related information from a centralized system.",
+      "A professional and responsive business website presenting the services, business information and digital presence of AB Enterprises Private Limited through a modern web interface.",
     description:
-      "The Event Management System is designed to simplify the complete event management workflow. It provides a structured interface for creating and managing events, handling participants, maintaining event information and organizing event-related activities.",
-    technologies: ["React", "Node.js", "Express", "MySQL"],
+      "Developed a professional and responsive business website for AB Enterprises Private Limited, designed to present the company's services, business information, and digital presence through a modern web interface. The website focuses on professional presentation, intuitive navigation, responsive layouts, and a user-friendly browsing experience.",
+    technologies: ["React", "Vite", "React Router", "Tailwind CSS", "Lucide Icons"],
     features: [
-      "Event creation and management",
-      "Participant management",
-      "Event registration workflow",
-      "Centralized event information",
-      "Admin management interface",
-      "Structured database management",
+      "Company services presentation",
+      "Product catalogue with search",
+      "Quote request flow",
+      "Dedicated multi-page navigation",
+      "Responsive business layout",
+      "Company contact information",
     ],
-    icon: FiCalendar,
-    image: "/projects/event-management.svg",
+    icon: FiBriefcase,
+    image: "/projects/ab-enterprises.jpg",
     featured: true,
-    status: "Full Stack Application",
-    liveUrl: "#",
-    githubUrl: "#",
+    status: "Business Website",
+    liveUrl: "https://ab-enterprises-five.vercel.app/",
+    githubUrl: "https://github.com/Yogeshkale96/ABEnterprises",
   },
 
   {
@@ -124,6 +125,31 @@ const projects = [
 
   {
     id: 5,
+    title: "Event Management System",
+    category: "Full Stack",
+    shortDescription:
+      "A complete event management platform designed to manage events, participants, registrations and event-related information from a centralized system.",
+    description:
+      "The Event Management System is designed to simplify the complete event management workflow. It provides a structured interface for creating and managing events, handling participants, maintaining event information and organizing event-related activities.",
+    technologies: ["React", "Node.js", "Express", "MySQL"],
+    features: [
+      "Event creation and management",
+      "Participant management",
+      "Event registration workflow",
+      "Centralized event information",
+      "Admin management interface",
+      "Structured database management",
+    ],
+    icon: FiCalendar,
+    image: "/projects/event-management.svg",
+    featured: true,
+    status: "Full Stack Application",
+    liveUrl: "#",
+    githubUrl: "#",
+  },
+
+  {
+    id: 6,
     title: "Local Home Services Platform",
     category: "Service Platform",
     shortDescription:
@@ -148,7 +174,7 @@ const projects = [
   },
 
   {
-    id: 6,
+    id: 7,
     title: "Business Management Dashboard",
     category: "Dashboard",
     shortDescription:
