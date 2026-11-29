@@ -88,17 +88,17 @@ app.use((err, req, res, next) => {
    STARTUP - simple status output
 ===================================================== */
 
-const server = app.listen(PORT, "0.0.0.0", async () => {
-  console.log(`Server running on http://localhost:${PORT}`);
-
+async function connectWithRetry() {
   try {
     await connectDB();
     dbState.connected = true;
+    dbState.error = null;
     console.log("Database connected");
   } catch (err) {
     dbState.connected = false;
     dbState.error = err.code || err.message;
-    console.log(`Database not connected (${dbState.error})`);
+    console.log(`Database not connected (${dbState.error}), retrying in 10s...`);
+    setTimeout(connectWithRetry, 10000);
     return;
   }
 
@@ -108,6 +108,11 @@ const server = app.listen(PORT, "0.0.0.0", async () => {
   } catch (err) {
     console.log(`Sequelize not synchronized (${err.message})`);
   }
+}
+
+const server = app.listen(PORT, "0.0.0.0", () => {
+  console.log(`Server running on http://localhost:${PORT}`);
+  connectWithRetry();
 });
 
 server.on("error", (err) => {
